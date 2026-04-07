@@ -761,7 +761,8 @@ if [[ "${STRICT_MODE}" -eq 1 ]]; then
   trap 'wickStrictModeFail $? | tee -a /tmp/embark_installer.log' ERR  # The ERR trap is triggered when a script catches an error
 fi
 
-if [ "$#" -ne 1 ]; then
+# expect the user to provide at least one argument
+if [ "$#" -lt 1 ]; then
   echo -e "${RED}""${BOLD}""Invalid number of arguments""${NC}"
   print_help
   exit 1
@@ -809,6 +810,13 @@ while getopts esFUrdDSh OPT ; do
       ;;
   esac
 done
+
+# make sure the argument combination passed results in a valid install operation
+if [[ ! ("${EMBA_ONLY}" -eq 1 || "${NO_EMBA}" -eq 1 || "${DEV}" -eq 1 || "${UNINSTALL}" -eq 1 || "${DEFAULT}" -eq 1) ]]; then
+  echo -e "${RED}""${BOLD}""Missing operation""${NC}"
+  print_help
+  exit 1
+fi
 
 enable_strict_mode ${STRICT_MODE}
 
